@@ -191,6 +191,7 @@ impl Workspace {
                     .flex()
                     .flex_none()
                     .items_center()
+                    .pl(theme::title_content_inset())
                     .child(Self::window_lead(cx))
                     .child(div().flex_1().min_w_0().child(row))
                     .into_any_element()

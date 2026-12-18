@@ -1178,6 +1178,7 @@ impl SettingsPanel {
             .flex()
             .items_center()
             .gap(theme::s_2())
+            .pl(theme::title_content_inset())
             .pr(theme::s_8())
             // Without the sidebar's column, what its top row had, as on the other pages.
             .when(theme::sidebar_gone(), |d| {

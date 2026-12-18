@@ -476,7 +476,12 @@ impl Explorer {
         controls.extend(cx.has_global::<AdminAlone>().then(admin_mark));
         // The window buttons and the space after them, which the bands above and below the
         // controls leave alone (maximized, the buttons reach up to the screen edge).
-        let caption_w = theme::h_ctl() * 3. + theme::s_2() * 2. + theme::s_8();
+        // macOS draws its native window buttons at the leading edge instead.
+        let caption_w = if cfg!(target_os = "macos") {
+            px(0.)
+        } else {
+            theme::h_ctl() * 3. + theme::s_2() * 2. + theme::s_8()
+        };
         let mut bar = div()
             .id("title-row")
             .debug_selector(|| "title-row".to_owned())
@@ -485,6 +490,13 @@ impl Explorer {
             .flex_none()
             .items_center()
             .h(theme::h_bar())
+            // A narrow rail (or no sidebar) starts inside the native window buttons' corner.
+            // With the sidebar gone the panes' wrapper supplies this room before the lead.
+            .pl(if theme::sidebar_gone() {
+                px(0.)
+            } else {
+                theme::title_content_inset()
+            })
             .child(measure(&title.row))
             .children(Self::title_drag_bands(caption_w, cx));
         for (i, control) in controls.into_iter().enumerate() {

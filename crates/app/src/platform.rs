@@ -38,6 +38,8 @@ pub(crate) mod tray;
 pub(crate) use arke_platform::{disc, error, menu_handler, paths, shell_new, types};
 #[cfg(target_os = "linux")]
 mod linux;
+#[cfg(target_os = "macos")]
+mod macos;
 #[cfg(not(windows))]
 #[cfg_attr(
     target_os = "linux",
@@ -54,7 +56,9 @@ pub(crate) mod windows;
 /// passes on the stand-ins for what it hasn't ported yet, and the stand-ins themselves elsewhere.
 #[cfg(target_os = "linux")]
 use linux as port;
-#[cfg(all(not(windows), not(target_os = "linux")))]
+#[cfg(target_os = "macos")]
+use macos as port;
+#[cfg(all(not(windows), not(target_os = "linux"), not(target_os = "macos")))]
 use unported as port;
 
 /// The operating system's [`crate::shell::Shell`].

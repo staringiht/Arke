@@ -1335,6 +1335,7 @@ impl Workspace {
             .flex()
             .items_center()
             .gap(theme::s_2())
+            .pl(theme::title_content_inset())
             .pr(theme::s_8())
             .children(Self::page_lead(cx))
             .child(

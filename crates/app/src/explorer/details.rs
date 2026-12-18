@@ -800,7 +800,7 @@ impl Explorer {
                     // In the UI font a dash is narrow, and `rw-------` reads as a short smudge.
                     Col::Attributes if entry.mode != 0 => {
                         text_div(col, width, entry.attributes_shown())
-                            .font_family(theme::mono_font())
+                            .font(theme::mono_font_at(gpui::FontWeight::NORMAL))
                             .into_any_element()
                     }
                     Col::Attributes => text_cell(col, width, entry.attributes_shown()),

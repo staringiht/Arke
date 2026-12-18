@@ -29,6 +29,9 @@ license = "AGPL-3.0-only"
 publish = false
 
 [workspace.dependencies]
+# macOS: reading the preferred UI languages and regional locale from CoreFoundation
+core-foundation = "0.10.1"
+core-foundation-sys = "0.8.7"
 # Linux: the C library's calls the standard library doesn't wrap (local time, ...)
 libc = "0.2"
 # Linux: text in the locale's legacy character set (Big5, EUC-JP, ...); already in the build

@@ -898,7 +898,7 @@ pub(super) fn report_card(
                 .py(theme::s_8())
                 .rounded(theme::r_8())
                 .bg(theme::wash())
-                .font_family(theme::mono_font())
+                .font(theme::mono_font_at(gpui::FontWeight::NORMAL))
                 .text_size(theme::fs_12())
                 .text_color(theme::text_muted())
                 .child(SharedString::from(preview)),

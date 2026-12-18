@@ -33,6 +33,15 @@ const WINDOWS_MONO_FONT: &str = "Cascadia Mono";
 static SYSTEM_FONTS: parking_lot::RwLock<(Option<gpui::SharedString>, Option<gpui::SharedString>)> =
     parking_lot::RwLock::new((None, None));
 
+/// Per-class fallback families for text the selected fonts have no glyphs for. `None` lets the
+/// platform's text system choose (DirectWrite on Windows, fontconfig on Linux); macOS sets
+/// explicit CJK fallbacks because CoreText's choice there otherwise follows the system language,
+/// not the language the user chose in Arke.
+static SYSTEM_FALLBACKS: parking_lot::RwLock<(
+    Option<gpui::FontFallbacks>,
+    Option<gpui::FontFallbacks>,
+)> = parking_lot::RwLock::new((None, None));
+
 /// Sets the desktop's UI and monospace fonts, which the defaults follow (Linux reads them from
 /// the desktop's settings). `None` keeps Windows' font for that one. Returns whether they changed.
 pub fn set_system_fonts(ui: Option<&str>, mono: Option<&str>) -> bool {
@@ -46,6 +55,31 @@ pub fn set_system_fonts(ui: Option<&str>, mono: Option<&str>) -> bool {
     drop(fonts);
     LOOK.fetch_add(1, Ordering::Relaxed);
     true
+}
+
+/// Sets the fallback families tried, in order, for characters the UI and monospace fonts lack.
+/// Families that aren't installed are skipped by the platform's text system. Returns whether the
+/// lists changed.
+pub fn set_system_fallbacks(
+    ui: Option<gpui::FontFallbacks>,
+    mono: Option<gpui::FontFallbacks>,
+) -> bool {
+    let mut current = SYSTEM_FALLBACKS.write();
+    if *current == (ui.clone(), mono.clone()) {
+        return false;
+    }
+    *current = (ui, mono);
+    drop(current);
+    LOOK.fetch_add(1, Ordering::Relaxed);
+    true
+}
+
+fn ui_font_fallbacks() -> Option<gpui::FontFallbacks> {
+    SYSTEM_FALLBACKS.read().0.clone()
+}
+
+fn mono_font_fallbacks() -> Option<gpui::FontFallbacks> {
+    SYSTEM_FALLBACKS.read().1.clone()
 }
 
 /// The default UI font: the system's.
@@ -100,8 +134,8 @@ pub(crate) fn ui_font_features() -> gpui::FontFeatures {
         .clone()
 }
 
-/// Sets the UI font on an element; children inherit it. Characters it lacks fall back to
-/// DirectWrite's choice for the UI language (see `win::text_locale`).
+/// Sets the UI font on an element; children inherit it. Characters it lacks fall back to the
+/// configured fallback families, or otherwise the platform's choice for the UI language.
 pub trait UiFont: gpui::Styled + Sized {
     /// The UI font for this element and its children.
     #[must_use]
@@ -109,6 +143,7 @@ pub trait UiFont: gpui::Styled + Sized {
         let style = self.text_style();
         style.font_family = Some(ui_font());
         style.font_features = Some(ui_font_features());
+        style.font_fallbacks = ui_font_fallbacks();
         self
     }
 }
@@ -121,7 +156,19 @@ pub fn ui_font_at(weight: FontWeight) -> gpui::Font {
     gpui::Font {
         family: ui_font(),
         features: ui_font_features(),
-        fallbacks: None,
+        fallbacks: ui_font_fallbacks(),
+        weight,
+        style: gpui::FontStyle::Normal,
+    }
+}
+
+/// The monospace font at `weight`, with the fallback families for characters it lacks (for
+/// example Chinese in a text preview). Use this instead of setting only [`mono_font`].
+pub fn mono_font_at(weight: FontWeight) -> gpui::Font {
+    gpui::Font {
+        family: mono_font(),
+        features: ui_font_features(),
+        fallbacks: mono_font_fallbacks(),
         weight,
         style: gpui::FontStyle::Normal,
     }
@@ -442,6 +489,41 @@ pub fn sidebar_width() -> Pixels {
         sidebar_full_width()
     }
 }
+
+/// Leading room for macOS's native window buttons (close, minimize, zoom), which the system
+/// draws at the window's top-left over our content. It is fixed in window points rather than
+/// following the app's UI scale, like the buttons themselves.
+pub fn native_title_inset() -> Pixels {
+    #[cfg(target_os = "macos")]
+    {
+        px(76.)
+    }
+    #[cfg(not(target_os = "macos"))]
+    {
+        px(0.)
+    }
+}
+
+/// Extra left padding for a title row that begins in the content column, beside the sidebar.
+/// With the full sidebar the column already starts clear of the native buttons; a narrow rail
+/// or no sidebar leaves a gap to fill so the first app button starts after them too.
+pub fn title_content_inset() -> Pixels {
+    let missing = native_title_inset() - sidebar_width();
+    if missing > px(0.) { missing } else { px(0.) }
+}
+
+/// Vertical room for the collapsed sidebar's first control, so it sits below the native window
+/// buttons drawn over the top-left of the rail.
+pub fn rail_title_clearance() -> Pixels {
+    #[cfg(target_os = "macos")]
+    {
+        px(22.)
+    }
+    #[cfg(not(target_os = "macos"))]
+    {
+        px(0.)
+    }
+}
 // Search options panel below the filter box (scope, filters, contents): wide enough for every
 // control on one line in each language.
 scaled!(search_panel_w, 456.);
@@ -659,7 +741,7 @@ pub fn type_detail<E: gpui::Styled>(el: E) -> E {
 
 /// Monospace text in the interface ([`mono_font`]): 12 px.
 pub fn type_mono<E: gpui::Styled>(el: E) -> E {
-    el.font_family(mono_font()).text_size(fs_12())
+    el.font(mono_font_at(FontWeight::NORMAL)).text_size(fs_12())
 }
 
 // --- Raw layer ---

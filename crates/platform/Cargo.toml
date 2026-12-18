@@ -45,6 +45,11 @@ ureq.workspace = true
 md5.workspace = true
 crc32fast.workspace = true
 
+# macOS system preferences: preferred UI languages and the user's regional locale.
+[target.'cfg(target_os = "macos")'.dependencies]
+core-foundation.workspace = true
+core-foundation-sys.workspace = true
+
 # Each system's layer is its own module (`windows.rs`, `linux.rs`).
 [target.'cfg(windows)'.dependencies]
 windows-collections.workspace = true

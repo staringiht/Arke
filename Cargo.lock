@@ -355,6 +355,7 @@ dependencies = [
  "gpui-pre-platform",
  "gpui-pre-windows",
  "image",
+ "libc",
  "log",
  "minisign",
  "minisign-verify",
@@ -448,6 +449,8 @@ version = "0.0.0"
 dependencies = [
  "arke-core",
  "arke-remote",
+ "core-foundation 0.10.1",
+ "core-foundation-sys",
  "crc32fast",
  "encoding_rs",
  "flume",

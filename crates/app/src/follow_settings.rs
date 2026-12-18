@@ -444,6 +444,10 @@ fn apply_language(locale: &str, cx: &mut App) {
         arke_core::format::language_changed();
         changed = true;
     }
+    // On macOS the interface font follows the language as well (PingFang SC or TC); a no-op
+    // elsewhere when the desktop's fonts haven't changed.
+    #[cfg(target_os = "macos")]
+    crate::platform::sys::refresh_ui_settings();
     if changed {
         cx.refresh_windows();
     }

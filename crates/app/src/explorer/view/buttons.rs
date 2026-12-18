@@ -1,13 +1,17 @@
 //! Buttons drawn with the pane's look that other views use too: the ghost icon buttons, the
 //! window's caption buttons and the bars' vertical divider.
 
+#[cfg(not(target_os = "macos"))]
 use rust_i18n::t;
 
-use gpui::{App, ClickEvent, SharedString, Window, WindowControlArea, div, prelude::*, px, svg};
+use gpui::{App, ClickEvent, SharedString, Window, div, prelude::*, px};
+#[cfg(not(target_os = "macos"))]
+use gpui::{WindowControlArea, svg};
 
 use super::super::toolbar::ToolbarStop as _;
 use crate::a11y::A11yExt as _;
 use crate::assets::Icon;
+#[cfg(not(target_os = "macos"))]
 use crate::chrome::ChromeExt as _;
 use crate::theme;
 use crate::workspace::TooltipBelowExt as _;
@@ -102,13 +106,26 @@ fn ghost_button_inked(
 /// Window buttons styled like the other icon buttons (rounded, same stroke), not imitating Windows.
 /// On Windows clicks are still handled by the system (`WindowControlArea`), so maximize gets the
 /// Windows 11 snap layouts menu; elsewhere `chrome::ChromeExt::caption_area` handles them. Maximized, they also take the screen edge above them and Close the corner
-/// (`caption.rs`).
+/// (`caption.rs`). macOS draws its own traffic lights at the leading edge, so no second set is
+/// drawn at the trailing edge.
+#[cfg(target_os = "macos")]
+pub(crate) fn caption_buttons(_window: &Window) -> impl IntoElement {
+    div()
+}
+
+#[cfg(not(target_os = "macos"))]
 pub(crate) fn caption_buttons(window: &Window) -> impl IntoElement {
     caption_group(window).pl(theme::s_8())
 }
 
 /// [`caption_buttons`] without the space before them (the title row makes that space a drag
 /// area).
+#[cfg(target_os = "macos")]
+pub(in crate::explorer) fn caption_group(_window: &Window) -> gpui::Div {
+    div()
+}
+
+#[cfg(not(target_os = "macos"))]
 pub(in crate::explorer) fn caption_group(window: &Window) -> gpui::Div {
     let maximized = window.is_maximized();
     let gap = theme::s_2();

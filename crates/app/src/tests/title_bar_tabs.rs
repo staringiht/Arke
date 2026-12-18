@@ -592,8 +592,14 @@ fn the_tabs_take_their_width_before_the_drag_area_does(cx: &mut TestAppContext) 
     }
     let row = bounds(cx, "title-row");
     let drag = bounds(cx, "title-drag");
+    // macOS uses its native window buttons instead of Arke's three trailing caption buttons, so
+    // the same tabs leave more of the row as empty drag area.
+    #[cfg(target_os = "macos")]
+    let drag_share = 0.5;
+    #[cfg(not(target_os = "macos"))]
+    let drag_share = 0.45;
     assert!(
-        drag.size.width < row.size.width * 0.45,
+        drag.size.width < row.size.width * drag_share,
         "the drag area is what is left, not the bulk of the row: {drag:?} in {row:?}"
     );
     assert!(!drawn(cx, "all-tabs"), "everything fits");

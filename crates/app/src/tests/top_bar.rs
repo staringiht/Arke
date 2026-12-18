@@ -597,6 +597,12 @@ fn a_narrow_window_keeps_everything_in_reach(cx: &mut TestAppContext) {
     let caption = bounds(cx, "caption-lead");
     assert!(search.size.width >= px(200.), "{search:?}");
     assert!(search.left() >= title.left() && search.right() <= caption.left() + px(0.5));
+    #[cfg(target_os = "macos")]
+    assert!(
+        near(caption.right(), px(800.) - theme::s_8(), 1.),
+        "only the trailing drag space follows the lead where macOS draws its own window buttons: {caption:?}"
+    );
+    #[cfg(not(target_os = "macos"))]
     assert!(caption.right() + theme::h_ctl() * 3. <= px(800.));
     assert!(bounds(cx, "path-bar").size.width >= px(150.));
 }

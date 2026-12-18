@@ -190,7 +190,11 @@ impl Workspace {
             .update(cx, |e, cx| e.render_title_ops(window, cx));
         // The window buttons and the space after them, which the bands above and below the
         // controls leave alone (maximized, the buttons reach up to the screen edge).
-        let caption_w = theme::h_ctl() * 3. + theme::s_2() * 2. + theme::s_8() * 2.;
+        let caption_w = if cfg!(target_os = "macos") {
+            gpui::px(0.)
+        } else {
+            theme::h_ctl() * 3. + theme::s_2() * 2. + theme::s_8() * 2.
+        };
         div()
             .id("title-row")
             .debug_selector(|| "title-row".to_owned())
@@ -199,6 +203,8 @@ impl Workspace {
             .flex_none()
             .items_center()
             .h(theme::h_bar())
+            // Leave the native buttons' corner clear when the sidebar is a rail or absent.
+            .pl(theme::title_content_inset())
             .child(tabstrip::measure_width(&cells.row))
             .children(Self::title_bands(caption_w, cx))
             // Dropping a tab on the row past the tabs moves it to the end, as on the strip.

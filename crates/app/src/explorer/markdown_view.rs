@@ -227,7 +227,7 @@ impl Layout<'_> {
                 div()
                     .px(theme::s_12())
                     .py(theme::s_8())
-                    .font_family(theme::mono_font())
+                    .font(theme::mono_font_at(gpui::FontWeight::NORMAL))
                     .text_size(
                         if self.large {
                             theme::fs_13()
@@ -408,7 +408,7 @@ fn text_run(len: usize, style: Style, weight: FontWeight, tone: Tone) -> TextRun
         weight
     });
     if style.code {
-        font.family = theme::mono_font();
+        font = theme::mono_font_at(font.weight);
     }
     if style.emph {
         font.style = FontStyle::Italic;

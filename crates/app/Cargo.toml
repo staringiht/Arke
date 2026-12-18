@@ -27,7 +27,8 @@ arke-ui.workspace = true
 # The video host's protocol and loop; on Linux its frames' shared memory (#37)
 arke-video.workspace = true
 gpui.workspace = true
-gpui_platform.workspace = true
+# macOS: compile GPUI's Metal shaders at runtime (the CommandLineTools SDK here has no offline `metal` compiler).
+gpui_platform = { workspace = true, features = ["runtime_shaders", "font-kit"] }
 flume.workspace = true
 log.workspace = true
 env_logger.workspace = true
@@ -41,6 +42,7 @@ minisign-verify.workspace = true
 raw-window-handle = "0.6"
 image.workspace = true
 parking_lot.workspace = true
+libc.workspace = true
 percent-encoding.workspace = true
 thiserror.workspace = true
 # The interface texts (`texts.rs`): unpacked, and looked up as rust-i18n does, which brings it
